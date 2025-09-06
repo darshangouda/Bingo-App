@@ -1,3 +1,4 @@
+// src/lib/transport.ts
 // Why: Abstract comms; current impl uses BroadcastChannel so multiple browser tabs act as separate players.
 export type EventBase = { type: string; groupId: string; senderId: string; ts: number; payload?: any }
 

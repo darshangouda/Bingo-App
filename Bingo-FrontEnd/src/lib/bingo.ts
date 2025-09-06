@@ -1,3 +1,4 @@
+// src/lib/bingo.ts
 export function generateNumbers(n: number): number[] { return Array.from({ length: n * n }, (_, i) => i + 1) }
 export function shuffle<T>(a: T[]): T[] { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
 export function makeBoard(n: number): number[] { return shuffle(generateNumbers(n)) }

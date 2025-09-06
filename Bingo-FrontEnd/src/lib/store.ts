@@ -1,5 +1,5 @@
+// src/lib/store.ts
 import { nanoid } from 'nanoid'
-
 
 export type Player = { id: string; name: string }
 export type Group = { id: string; hostId: string; size: number; players: Player[]; started: boolean }

@@ -1,79 +1,56 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { groupStore, Group, Player } from '../lib/store'
-import { transport } from '../lib/transport'
+// src/pages/Lobby.tsx
+import React from "react";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { useSocket } from "../lib/useSocket";
 
 export default function Lobby() {
-const { groupId = '' } = useParams()
-const nav = useNavigate()
-const [group, setGroup] = useState<Group | null>(groupStore.get(groupId) || null)
-const selfId = sessionStorage.getItem('selfId') || ''
-const selfName = sessionStorage.getItem('selfName') || ''
-const isHost = group?.hostId === selfId
+  const { groupId } = useParams();
+  const [search] = useSearchParams();
+  const player = search.get("player") ?? "Unknown";
+  const { messages } = useSocket();
+  const navigate = useNavigate();
 
-useEffect(() => {
-if (!group) return
-const unsub = transport.subscribe(group.id, (ev) => {
-if (ev.type === 'PLAYER_JOINED' && ev.groupId === group.id) {
-const g = groupStore.get(group.id)!; setGroup(g)
-}
-if (ev.type === 'GAME_STARTED') {
-nav(`/game/${group.id}`)
-}
-})
-return unsub
-}, [groupId, group])
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-100 via-white to-green-100">
+      <div className="max-w-3xl w-full bg-white rounded-2xl shadow-xl p-8">
+        {/* Header */}
+        <h2 className="text-3xl font-bold text-center text-blue-700 mb-2">
+          Lobby: {groupId}
+        </h2>
+        <p className="text-center text-gray-600 mb-6">Welcome, {player}!</p>
 
+        {/* Start Game Button */}
+        <div className="flex justify-center mb-6">
+          <button
+            onClick={() => navigate(`/game/${groupId}?player=${player}`)}
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-md transition"
+          >
+            🚀 Start Game
+          </button>
+        </div>
 
-useEffect(() => {
-if (!group) return
-if (!group.players.find(p=>p.id===selfId)) {
-// announce join if reloaded
-const p: Player = { id: selfId, name: selfName }
-group.players.push(p); groupStore.update(group); setGroup({ ...group })
-transport.publish({ type: 'PLAYER_JOINED', groupId: group.id, senderId: selfId, ts: Date.now(), payload: p })
-}
-}, [group?.id])
-
-if (!group) return <div className="text-red-600">Group not found</div>
-
-
-return (
-<div className="space-y-4">
-<div className="bg-white rounded-2xl shadow p-6">
-<div className="flex items-center justify-between">
-<div>
-<h2 className="text-xl font-semibold">Lobby · Group <span className="font-mono">{group.id}</span></h2>
-<p className="text-sm text-slate-600">Grid: {group.size}×{group.size}</p>
-</div>
-<div className="text-right">
-<p className="text-sm">You: <span className="font-semibold">{selfName}</span> {isHost && <span className="ml-2 text-green-600">(Host)</span>}</p>
-<button
-className="btn mt-2 disabled:opacity-50"
-disabled={!isHost || group.players.length < 2}
-onClick={() => {
-const g = groupStore.get(group.id)!; g.started = true; groupStore.update(g)
-transport.publish({ type: 'GAME_STARTED', groupId: group.id, senderId: selfId, ts: Date.now() })
-nav(`/game/${group.id}`)
-}}
->Start Game</button>
-</div>
-</div>
-</div>
-
-
-<div className="bg-white rounded-2xl shadow p-6">
-<h3 className="font-semibold mb-2">Players ({group.players.length})</h3>
-<ul className="grid sm:grid-cols-2 md:grid-cols-3 gap-2">
-{group.players.map(p => (
-<li key={p.id} className={`border rounded-lg p-3 ${p.id===group.hostId? 'border-indigo-400 bg-indigo-50':''}`}>
-<div className="font-medium">{p.name}</div>
-<div className="text-xs text-slate-500 font-mono">{p.id}</div>
-</li>
-))}
-</ul>
-{!isHost && <p className="text-sm text-slate-500 mt-3">Waiting for host to start…</p>}
-</div>
-</div>
-)
+        {/* Messages */}
+        <div className="bg-gray-50 border rounded-lg p-4 max-h-64 overflow-y-auto">
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">
+            Live Updates
+          </h3>
+          <ul className="space-y-2">
+            {messages.map((m, i) => (
+              <li
+                key={i}
+                className="bg-white border rounded-md px-3 py-2 shadow-sm text-sm text-gray-700"
+              >
+                {JSON.stringify(m)}
+              </li>
+            ))}
+          </ul>
+          {messages.length === 0 && (
+            <p className="text-sm text-gray-400 text-center">
+              Waiting for players to join...
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
