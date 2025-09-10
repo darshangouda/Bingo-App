@@ -1,81 +1,69 @@
+// src/main/java/com/bingo/app/model/Game.java
 package com.bingo.app.model;
 
 import java.util.*;
 
 public class Game {
-    public String groupId;
-    public int size;
-    public int[][] board;
-    public List<Player> players = new ArrayList<>();
-    public Set<Integer> calledNumbers = new HashSet<>();
-    public int currentTurnIndex = 0;
-    public boolean started = false;
-    public boolean finished = false;
+    private String groupId;
+    private int size;
+    private List<Player> players = new ArrayList<>();
+    private Set<Integer> calledNumbers = new HashSet<>();
+    private int currentTurnIndex = 0;
+    private boolean started = false;
+    private boolean finished = false;
+
+    public Game() {}
 
     public Game(String groupId, int size, Player host) {
         this.groupId = groupId;
         this.size = size;
-        this.board = generateBoard(size);
         this.players.add(host);
         this.started = true;
     }
 
-    private int[][] generateBoard(int n) {
-        int[] nums = new int[n * n];
-        for (int i = 0; i < n * n; i++) nums[i] = i + 1;
-        Random rand = new Random();
-        for (int i = nums.length - 1; i > 0; i--) {
-            int j = rand.nextInt(i + 1);
-            int tmp = nums[i]; nums[i] = nums[j]; nums[j] = tmp;
-        }
-        int[][] b = new int[n][n];
-        for (int r = 0; r < n; r++) {
-            for (int c = 0; c < n; c++) {
-                b[r][c] = nums[r * n + c];
-            }
-        }
-        return b;
+    public String getGroupId() { return groupId; }
+    public int getSize() { return size; }
+    public List<Player> getPlayers() { return players; }
+    public Set<Integer> getCalledNumbers() { return calledNumbers; }
+    public boolean isStarted() { return started; }
+    public boolean isFinished() { return finished; }
+
+    public Player getCurrentPlayer() {
+        return players.isEmpty() ? null : players.get(currentTurnIndex % players.size());
     }
 
-    public Player currentPlayer() {
-        return players.get(currentTurnIndex);
-    }
-
-    public void nextTurn() {
-        currentTurnIndex = (currentTurnIndex + 1) % players.size();
-    }
     public Player nextTurnAndGet() {
-        nextTurn(); // move to next player
-        return currentPlayer(); // return the player whose turn is now
+        currentTurnIndex = (currentTurnIndex + 1) % players.size();
+        return getCurrentPlayer();
     }
 
+    /** Check bingo for a specific player's board against global calledNumbers */
+    public boolean checkBingo(Player p) {
+        int[][] board = p.getBoard();
+        int n = size;
 
-    public boolean checkBingo() {
         // rows
-        for (int r = 0; r < size; r++) {
-            boolean rowComplete = true;
-            for (int c = 0; c < size; c++) {
-                if (!calledNumbers.contains(board[r][c])) rowComplete = false;
+        for (int r = 0; r < n; r++) {
+            boolean row = true;
+            for (int c = 0; c < n; c++) {
+                if (!calledNumbers.contains(board[r][c])) { row = false; break; }
             }
-            if (rowComplete) return true;
+            if (row) return true;
         }
-
         // columns
-        for (int c = 0; c < size; c++) {
-            boolean colComplete = true;
-            for (int r = 0; r < size; r++) {
-                if (!calledNumbers.contains(board[r][c])) colComplete = false;
+        for (int c = 0; c < n; c++) {
+            boolean col = true;
+            for (int r = 0; r < n; r++) {
+                if (!calledNumbers.contains(board[r][c])) { col = false; break; }
             }
-            if (colComplete) return true;
+            if (col) return true;
         }
-
         // diagonals
-        boolean diag1 = true, diag2 = true;
-        for (int i = 0; i < size; i++) {
-            if (!calledNumbers.contains(board[i][i])) diag1 = false;
-            if (!calledNumbers.contains(board[i][size - 1 - i])) diag2 = false;
+        boolean d1 = true, d2 = true;
+        for (int i = 0; i < n; i++) {
+            if (!calledNumbers.contains(board[i][i])) d1 = false;
+            if (!calledNumbers.contains(board[i][n - 1 - i])) d2 = false;
         }
-        return diag1 || diag2;
+        return d1 || d2;
     }
 }
-

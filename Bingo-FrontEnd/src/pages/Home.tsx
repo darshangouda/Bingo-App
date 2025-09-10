@@ -9,76 +9,34 @@ export default function Home() {
   const [size, setSize] = useState(5);
   const navigate = useNavigate();
 
- const handleCreate = async () => {
-  await createGroup(groupId, player, size);
-  navigate(`/lobby/${groupId}?player=${player}`);
-};
-
+  const handleCreate = async () => {
+    const playerId = await createGroup(groupId, player, size);
+    localStorage.setItem(`bingo:${groupId}:playerId`, playerId);
+    localStorage.setItem(`bingo:${groupId}:playerName`, player);
+    navigate(`/lobby/${groupId}?player=${encodeURIComponent(player)}`);
+  };
 
   const handleJoin = async () => {
-    await joinGroup(groupId, player);
-    navigate(`/lobby/${groupId}?player=${player}`);
+    const playerId = await joinGroup(groupId, player);
+    localStorage.setItem(`bingo:${groupId}:playerId`, playerId);
+    localStorage.setItem(`bingo:${groupId}:playerName`, player);
+    navigate(`/lobby/${groupId}?player=${encodeURIComponent(player)}`);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="max-w-5xl w-full bg-white shadow-lg rounded-2xl p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Create Group */}
-        <div className="border-r pr-6">
-          <h2 className="text-2xl font-bold mb-4 text-blue-600">Create Group</h2>
-          <div className="flex flex-col space-y-3">
-            <input
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              placeholder="Group ID"
-              className="p-2 border rounded-md"
-            />
-            <input
-              value={player}
-              onChange={(e) => setPlayer(e.target.value)}
-              placeholder="Host name"
-              className="p-2 border rounded-md"
-            />
-            <input
-              type="number"
-              value={size}
-              onChange={(e) => setSize(Number(e.target.value))}
-              placeholder="Board size"
-              className="p-2 border rounded-md"
-            />
-            <button
-              onClick={handleCreate}
-              className="bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md"
-            >
-              Create Group
-            </button>
-          </div>
-        </div>
-
-        {/* Join Group */}
-        <div className="pl-6">
-          <h2 className="text-2xl font-bold mb-4 text-green-600">Join Group</h2>
-          <div className="flex flex-col space-y-3">
-            <input
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              placeholder="Group ID"
-              className="p-2 border rounded-md"
-            />
-            <input
-              value={player}
-              onChange={(e) => setPlayer(e.target.value)}
-              placeholder="Player name"
-              className="p-2 border rounded-md"
-            />
-            <button
-              onClick={handleJoin}
-              className="bg-green-500 hover:bg-green-600 text-white py-2 rounded-md"
-            >
-              Join Group
-            </button>
-          </div>
-        </div>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, padding: 24 }}>
+      <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16 }}>
+        <h2>Create Group</h2>
+        <input value={groupId} onChange={(e) => setGroupId(e.target.value)} placeholder="Group ID" />
+        <input value={player} onChange={(e) => setPlayer(e.target.value)} placeholder="Host name" />
+        <input type="number" value={size} onChange={(e) => setSize(Number(e.target.value))} />
+        <button onClick={handleCreate}>Create</button>
+      </div>
+      <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16 }}>
+        <h2>Join Group</h2>
+        <input value={groupId} onChange={(e) => setGroupId(e.target.value)} placeholder="Group ID" />
+        <input value={player} onChange={(e) => setPlayer(e.target.value)} placeholder="Player name" />
+        <button onClick={handleJoin}>Join</button>
       </div>
     </div>
   );

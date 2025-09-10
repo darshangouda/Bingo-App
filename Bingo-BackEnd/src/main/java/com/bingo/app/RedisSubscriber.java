@@ -17,6 +17,7 @@ public class RedisSubscriber implements MessageListener {
     @Override
     public void onMessage(Message message, byte[] pattern) {
         String body = new String(message.getBody());
+        System.out.println("REDIS got auto msg:"+body);
         // Forward to WebSocket clients subscribed to /topic/updates
         wsTemplate.convertAndSend("/topic/updates", body);
     }
